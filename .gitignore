@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+backend/data/easytrip.db
+backend/data/easytrip.db-*
+backend/data/smoke.db
+backend/data/smoke.db-*
+node_modules/
+.nuxt/
+.output/
+dist/
+.DS_Store
