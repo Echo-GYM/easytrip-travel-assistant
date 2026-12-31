@@ -196,7 +196,8 @@ def kb_search(q: str, k: int = 3) -> dict:
 
 @app.get("/api/weather")
 async def weather_api(city: str, days: int = 3, start: str = "") -> dict:
-    """按城市查天气：配了 WEATHER_APPCODE 走阿里云市场接口，没配走本地季节常识（不联网）。"""
+    """按城市查天气：默认走 Open-Meteo 免费接口，配了阿里云 AppCode+调用地址就优先阿里云，
+    接口不通时逐日降级为本地季节常识（不联网）。"""
     if not tools.city_exists(city):
         return {"ok": False, "reason": f"暂不支持 {city}", "cities": tools.cities()}
     days = max(1, min(days, tools.MAX_DAYS))
@@ -205,7 +206,9 @@ async def weather_api(city: str, days: int = 3, start: str = "") -> dict:
     return {
         "ok": True,
         "city": city,
-        "source": "api" if settings.weather_ready else "rule",
+        # source 以实际拿到的数据为准：接口挂了就老实标 rule，不冒充实况
+        "source": next((w.get("source") for w in fc if w.get("source")), "rule"),
+        "provider": settings.weather_provider,
         "summary": weather.summary(fc),
         "forecast": fc,
     }

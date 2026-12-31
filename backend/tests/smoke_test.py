@@ -232,8 +232,15 @@ def test_rules():
     check("明确拒绝并给支持列表", reply["plan"] is None and "香港" in reply["reply"])
 
     # 日期解析 + 天气降级
+    # 注意别写死年份：过了 12-30 再说"12.30号"本就应该落到明年，所以这里只校验月日、
+    # "给出的日期不会在过去"和天数，跟运行当天是几号无关。
     intent = planner.parse_intent("12.30号去杭州7天")
-    check("日期解析", intent["start"] == "2026-12-30" and intent["days"] == 7, str(intent["start"]))
+    start_dt = date.fromisoformat(intent["start"])
+    check(
+        "日期解析",
+        start_dt.month == 12 and start_dt.day == 30 and start_dt >= date.today() and intent["days"] == 7,
+        str(intent["start"]),
+    )
 
     today = date.today()
     jan4_this_year = date(today.year, 1, 4)

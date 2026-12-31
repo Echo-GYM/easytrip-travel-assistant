@@ -1,0 +1,12 @@
+当前工作台背景：yellow-crane-night.jpg
+说明：黄鹤楼夜景 AI 生成示意图，非真实摄影作品、非官方宣传素材；仅用于本项目本地演示界面。
+
+欢迎封面：welcome-crane-bright.jpg（由用户提供的 welcome-crane-source.jpg 做夜空提亮处理）
+说明：用户提供照片，仅用于本项目本地演示欢迎页。
+
+备用背景：west-lake.jpg
+来源：Wanderingchina，Wikimedia Commons
+原图：Aerial panorama of West Lake and its surrounding mountains. December 2023.jpg
+授权：Creative Commons Attribution 4.0 International（CC BY 4.0）
+授权链接：https://creativecommons.org/licenses/by/4.0/
+来源页：https://commons.wikimedia.org/wiki/File:Aerial_panorama_of_West_Lake_and_its_surrounding_mountains._December_2023.jpg

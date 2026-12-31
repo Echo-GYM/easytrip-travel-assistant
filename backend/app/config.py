@@ -59,16 +59,29 @@ class Settings:
         self.admin_username = _env("ADMIN_USERNAME", "admin")
         self.admin_password = _env("ADMIN_PASSWORD", "admin123")
 
-        # ---- 天气（可选）：阿里云市场天气预报接口，不配就走季节常识，行程照常生成 ----
+        # ---- 天气（可选）：默认走 Open-Meteo 免费接口（不用注册、不用密钥）----
+        # WEATHER_PROVIDER: auto（默认，有阿里云 AppCode 就优先阿里云）/ openmeteo / aliyun / rule
+        self._weather_provider_raw = _env("WEATHER_PROVIDER", "auto").lower()
         self.weather_appcode = _env("WEATHER_APPCODE")
-        self.weather_url = _env(
-            "WEATHER_URL", "https://tinaji.market.alicloudapi.com/area-to-weather-date"
-        )
-        self.weather_timeout = float(_env("WEATHER_TIMEOUT", "8"))
+        # 阿里云那条必须填你订购页给出的真实调用地址；留空即视为不启用
+        self.weather_url = _env("WEATHER_URL")
+        self.weather_timeout = float(_env("WEATHER_TIMEOUT", "6"))
+
+    @property
+    def weather_provider(self) -> str:
+        """解析出真正要用的数据源，forecast() 按它分派。"""
+        raw = self._weather_provider_raw
+        aliyun_ok = bool(self.weather_appcode and self.weather_url)
+        if raw in ("rule", "openmeteo"):
+            return raw
+        if raw == "aliyun":
+            return "aliyun" if aliyun_ok else "rule"
+        return "aliyun" if aliyun_ok else "openmeteo"
 
     @property
     def weather_ready(self) -> bool:
-        return bool(self.weather_appcode)
+        """是否走真实接口（rule 之外的都算）。"""
+        return self.weather_provider != "rule"
 
     @property
     def api_ready(self) -> bool:
@@ -93,6 +106,7 @@ class Settings:
             "rag_top_k": self.rag_top_k,
             "short_memory_turns": self.short_memory_turns,
             "weather_ready": self.weather_ready,
+            "weather_provider": self.weather_provider,
             "weather_source": "api" if self.weather_ready else "rule",
             "max_days": 7,
         }
